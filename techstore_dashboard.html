@@ -1,0 +1,471 @@
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0f; }
+  #dashboard {
+    background: #0a0a0f;
+    color: #e2e8f0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    padding: 0 0 32px 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #0f0f1a 0%, #12121f 100%);
+    border-bottom: 1px solid #1e1e30;
+    padding: 24px 32px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .header-left h1 { font-size: 22px; font-weight: 700; color: #f1f5f9; letter-spacing: -0.3px; }
+  .header-left p { font-size: 13px; color: #64748b; margin-top: 3px; }
+  .logo-badge { background: linear-gradient(135deg, #3b82f6, #06b6d4); border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+  .filter-bar { padding: 16px 32px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #1a1a28; }
+  .filter-label { font-size: 12px; color: #64748b; margin-right: 4px; }
+  .filter-btn { background: #1a1a28; border: 1px solid #2a2a40; color: #94a3b8; font-size: 12px; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+  .filter-btn:hover { background: #22223a; border-color: #3b82f6; color: #93c5fd; }
+  .filter-btn.active { background: linear-gradient(135deg, #1d4ed8, #0369a1); border-color: #3b82f6; color: #fff; }
+  .section { padding: 24px 32px 0; }
+  .section-title { font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 16px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .kpi-card {
+    background: #13131f;
+    border: 1px solid #1e1e30;
+    border-radius: 14px;
+    padding: 18px 20px;
+    transition: all 0.25s;
+    cursor: default;
+  }
+  .kpi-card:hover { transform: translateY(-2px); border-color: #2a2a45; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .kpi-label { font-size: 11px; color: #64748b; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: #f1f5f9; margin: 8px 0 6px; letter-spacing: -0.5px; }
+  .kpi-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+  .kpi-badge.up { background: rgba(16,185,129,0.15); color: #34d399; }
+  .kpi-badge.down { background: rgba(239,68,68,0.12); color: #f87171; }
+  .kpi-icon { font-size: 20px; margin-bottom: 4px; }
+  .charts-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .charts-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .chart-card {
+    background: #13131f;
+    border: 1px solid #1e1e30;
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title { font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+  .chart-insight { font-size: 11px; color: #475569; margin-bottom: 16px; line-height: 1.5; }
+  .chart-insight span { color: #60a5fa; }
+  .chart-wrap { position: relative; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94a3b8; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { color: #475569; text-transform: uppercase; letter-spacing: 0.8px; font-size: 10px; font-weight: 600; padding: 8px 12px; text-align: right; border-bottom: 1px solid #1e1e30; }
+  th:first-child { text-align: left; }
+  td { padding: 9px 12px; text-align: right; border-bottom: 1px solid #12121c; color: #cbd5e1; }
+  td:first-child { text-align: left; color: #94a3b8; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .td-positive { color: #34d399 !important; font-weight: 500; }
+  .td-negative { color: #f87171 !important; }
+  .footer { text-align: center; padding: 24px; font-size: 11px; color: #334155; border-top: 1px solid #1a1a28; margin-top: 24px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-label { font-size: 11px; color: #94a3b8; width: 130px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; height: 8px; background: #1e1e30; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .bar-val { font-size: 11px; color: #64748b; width: 80px; text-align: right; flex-shrink: 0; }
+</style>
+
+<div id="dashboard">
+  <div class="header">
+    <div class="header-left">
+      <h1>Dashboard TechStore Brasil</h1>
+      <p id="periodo-label">Nov 2024 – Abr 2026 · 18 meses de dados · 32.345 transações</p>
+    </div>
+    <div class="logo-badge">⚡ TECHSTORE</div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Período:</span>
+    <button class="filter-btn" data-months="6" onclick="setFilter(6)">Últimos 6 meses</button>
+    <button class="filter-btn" data-months="12" onclick="setFilter(12)">Últimos 12 meses</button>
+    <button class="filter-btn active" data-months="0" onclick="setFilter(0)">Tudo (18 meses)</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">KPIs Principais</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Receita Total</div>
+        <div class="kpi-value" id="kpi-receita">—</div>
+        <div class="kpi-badge up" id="kpi-receita-var">↑ calculando</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lucro Total</div>
+        <div class="kpi-value" id="kpi-lucro">—</div>
+        <div class="kpi-badge up" id="kpi-lucro-var">↑ calculando</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Margem de Lucro</div>
+        <div class="kpi-value" id="kpi-margem">—</div>
+        <div class="kpi-badge up" id="kpi-margem-var">↑ calculando</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ticket Médio</div>
+        <div class="kpi-value" id="kpi-ticket">—</div>
+        <div class="kpi-badge up" id="kpi-ticket-var">↑ calculando</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total de Pedidos</div>
+        <div class="kpi-value" id="kpi-pedidos">—</div>
+        <div class="kpi-badge up" id="kpi-pedidos-var">↑ calculando</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Evolução Temporal</div>
+    <div class="chart-card">
+      <div class="chart-title">Receita vs Lucro — Evolução Mensal</div>
+      <div class="chart-insight">Picos em Nov/Dez (sazonalidade) com <span>Nov/Dez 2025</span> sendo os maiores meses do período.</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div> Receita</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> Lucro</div>
+      </div>
+      <div class="chart-wrap" style="height:240px"><canvas id="chartEvol" role="img" aria-label="Evolução mensal de Receita e Lucro">Receita e Lucro mensais da TechStore de Nov/2024 a Abr/2026.</canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Margem de Lucro ao Longo do Tempo</div>
+        <div class="chart-insight">Margem estável em torno de <span>19%</span>, com quedas em meses de promoção (Nov).</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartMargem" role="img" aria-label="Evolução da margem de lucro">Margem de lucro mensal em %.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Receita por Categoria</div>
+        <div class="chart-insight"><span>Notebooks</span> lideram com 29,7% da receita total.</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartCateg" role="img" aria-label="Receita por categoria de produto">Distribuição de receita por categoria.</canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Receita por Canal de Venda</div>
+        <div class="chart-insight"><span>Site Próprio</span> concentra 39,4% das vendas — canal mais rentável.</div>
+        <div id="canaisChart"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Receita por Região</div>
+        <div class="chart-insight"><span>Sudeste</span> domina com 50,4% da receita, seguido por Sul e Nordeste.</div>
+        <div id="regiaoChart"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Top 10 Produtos Mais Vendidos</div>
+        <div class="chart-insight"><span>MacBook Air M2</span> é o produto líder isolado com R$ 16,6M em receita.</div>
+        <div id="produtosChart"></div>
+      </div>
+      <div class="chart-card">
+        <div class="charts-grid-2" style="grid-template-columns:1fr; gap:16px">
+          <div>
+            <div class="chart-title">Forma de Pagamento</div>
+            <div class="chart-insight"><span>Cartão de Crédito</span> representa 55,3% do volume total.</div>
+            <div class="chart-wrap" style="height:180px"><canvas id="chartPag" role="img" aria-label="Distribuição por forma de pagamento">Receita por forma de pagamento.</canvas></div>
+          </div>
+          <div>
+            <div class="chart-title">Top 5 Vendedores</div>
+            <div class="chart-insight"><span>Diego Santos</span> lidera com R$ 9,98M em vendas.</div>
+            <div id="vendedoresChart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="chart-card">
+      <div class="chart-title">Resumo Mensal Detalhado</div>
+      <div class="chart-insight">Visão completa de Receita, Custo, Lucro e Margem por mês.</div>
+      <div style="overflow-x:auto">
+        <table id="tabelaMensal">
+          <thead><tr>
+            <th>Mês</th><th>Receita</th><th>Custo</th><th>Lucro</th><th>Margem</th><th>Pedidos</th>
+          </tr></thead>
+          <tbody id="tabelaBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Dados fictícios para fins de demonstração · Dashboard gerado em 05/05/2026 · TechStore Brasil Analytics</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const ALL_DATA = {
+  monthly: [
+    {m:"Nov/24",receita:7041796.7,lucro:1218926.7,pedidos:1975,custo:5822870,margem:17.31},
+    {m:"Dez/24",receita:6886294.0,lucro:1341234.0,pedidos:1921,custo:5545060,margem:19.48},
+    {m:"Jan/25",receita:3929375.8,lucro:772055.8,pedidos:1107,custo:3157320,margem:19.65},
+    {m:"Fev/25",receita:4182189.25,lucro:812419.25,pedidos:1168,custo:3369770,margem:19.43},
+    {m:"Mar/25",receita:5591389.0,lucro:1081319.0,pedidos:1584,custo:4510070,margem:19.34},
+    {m:"Abr/25",receita:5328095.55,lucro:1041815.55,pedidos:1574,custo:4286280,margem:19.55},
+    {m:"Mai/25",receita:7319049.4,lucro:1402479.4,pedidos:1955,custo:5916570,margem:19.16},
+    {m:"Jun/25",receita:6348878.85,lucro:1225548.85,pedidos:1767,custo:5123330,margem:19.30},
+    {m:"Jul/25",receita:6325362.5,lucro:1218802.5,pedidos:1749,custo:5106560,margem:19.27},
+    {m:"Ago/25",receita:6866069.55,lucro:1328329.55,pedidos:1917,custo:5537740,margem:19.35},
+    {m:"Set/25",receita:5909703.1,lucro:1162493.1,pedidos:1709,custo:4747210,margem:19.67},
+    {m:"Out/25",receita:6463395.0,lucro:1263805.0,pedidos:1796,custo:5199590,margem:19.55},
+    {m:"Nov/25",receita:9046534.3,lucro:1581744.3,pedidos:2679,custo:7464790,margem:17.48},
+    {m:"Dez/25",receita:9065581.3,lucro:1775011.3,pedidos:2606,custo:7290570,margem:19.58},
+    {m:"Jan/26",receita:5231994.55,lucro:1025454.55,pedidos:1494,custo:4206540,margem:19.60},
+    {m:"Fev/26",receita:5326706.6,lucro:1045466.6,pedidos:1505,custo:4281240,margem:19.63},
+    {m:"Mar/26",receita:6939042.95,lucro:1347612.95,pedidos:1935,custo:5591430,margem:19.42},
+    {m:"Abr/26",receita:6793528.65,lucro:1333968.65,pedidos:1904,custo:5459560,margem:19.64}
+  ],
+  canais:[
+    {n:"Site Próprio",v:45150805.4},
+    {n:"ML (Mercado Livre)",v:28919496.0},
+    {n:"ML (Amazon)",v:21113857.55},
+    {n:"Loja Física SP",v:11466524.3},
+    {n:"Loja Física RJ",v:7944303.8}
+  ],
+  regiao:[
+    {n:"Sudeste",v:57714791.85},
+    {n:"Sul",v:20904128.4},
+    {n:"Nordeste",v:19018102.1},
+    {n:"Centro-Oeste",v:9339396.9},
+    {n:"Norte",v:7618567.8}
+  ],
+  produtos:[
+    {n:"MacBook Air M2",v:16596855.7},
+    {n:"iPad Air",v:14380360.2},
+    {n:"Samsung Galaxy Tab S9",v:11027948.8},
+    {n:"iPhone 15",v:10191571.65},
+    {n:"Samsung Galaxy S24",v:7916393.55},
+    {n:"Monitor Samsung Curvo 32\"",v:6778006.95},
+    {n:"Notebook Dell Inspiron 15",v:6305198.0},
+    {n:"Notebook Acer Aspire 5",v:5835455.85},
+    {n:"Xiaomi Pad 6",v:5568178.0},
+    {n:"Monitor LG 27\" 4K",v:5495960.7}
+  ],
+  pagamento:[
+    {n:"Cartão de Crédito",v:63329631.7},
+    {n:"PIX",v:28601678.7},
+    {n:"Boleto",v:13783734.9},
+    {n:"Cartão de Débito",v:8879941.75}
+  ],
+  vendedores:[
+    {n:"Diego Santos",v:9984159.7},
+    {n:"Bruno Costa",v:9942197.0},
+    {n:"Carla Oliveira",v:9751385.45},
+    {n:"Henrique Rocha",v:9679883.7},
+    {n:"Ana Silva",v:9658137.95}
+  ]
+};
+
+let currentFilter = 0;
+let chartEvol, chartMargem, chartCateg, chartPag;
+
+function fmtBRL(v) {
+  if(v >= 1e6) return 'R$ ' + (v/1e6).toFixed(2).replace('.',',') + 'M';
+  if(v >= 1e3) return 'R$ ' + (v/1e3).toFixed(1).replace('.',',') + 'K';
+  return 'R$ ' + v.toFixed(2).replace('.',',');
+}
+function fmtFull(v) {
+  return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function pct(v){ return v.toFixed(2).replace('.',',') + '%'; }
+
+function getFiltered(months) {
+  if(months === 0) return ALL_DATA.monthly;
+  return ALL_DATA.monthly.slice(-months);
+}
+
+function calcKpis(data) {
+  const r = data.reduce((a,d)=>a+d.receita,0);
+  const l = data.reduce((a,d)=>a+d.lucro,0);
+  const p = data.reduce((a,d)=>a+d.pedidos,0);
+  return { receita:r, lucro:l, margem:l/r*100, ticket:r/p, pedidos:p };
+}
+
+function setFilter(months) {
+  currentFilter = months;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-months="${months}"]`).classList.add('active');
+  updateDashboard(months);
+}
+
+function updateKpi(id, val, varEl, up, varTxt) {
+  document.getElementById(id).textContent = val;
+  const el = document.getElementById(varEl);
+  el.textContent = (up ? '↑ ' : '↓ ') + varTxt;
+  el.className = 'kpi-badge ' + (up ? 'up' : 'down');
+}
+
+function updateDashboard(months) {
+  const data = getFiltered(months);
+  const half = Math.ceil(data.length / 2);
+  const prev = data.slice(0, half);
+  const curr = data.slice(half);
+  const kpiAll = calcKpis(data);
+  const kpiPrev = calcKpis(prev);
+  const kpiCurr = calcKpis(curr);
+
+  function varPct(cur, prv) { return prv > 0 ? ((cur - prv) / prv * 100).toFixed(1) + '%' : 'N/A'; }
+
+  updateKpi('kpi-receita', fmtBRL(kpiAll.receita), 'kpi-receita-var', kpiCurr.receita >= kpiPrev.receita, varPct(kpiCurr.receita, kpiPrev.receita));
+  updateKpi('kpi-lucro', fmtBRL(kpiAll.lucro), 'kpi-lucro-var', kpiCurr.lucro >= kpiPrev.lucro, varPct(kpiCurr.lucro, kpiPrev.lucro));
+  updateKpi('kpi-margem', pct(kpiAll.margem), 'kpi-margem-var', kpiCurr.margem >= kpiPrev.margem, varPct(kpiCurr.margem, kpiPrev.margem));
+  updateKpi('kpi-ticket', fmtBRL(kpiAll.ticket), 'kpi-ticket-var', kpiCurr.ticket >= kpiPrev.ticket, varPct(kpiCurr.ticket, kpiPrev.ticket));
+  updateKpi('kpi-pedidos', kpiAll.pedidos.toLocaleString('pt-BR'), 'kpi-pedidos-var', kpiCurr.pedidos >= kpiPrev.pedidos, varPct(kpiCurr.pedidos, kpiPrev.pedidos));
+
+  const labels = data.map(d => d.m);
+  const receitas = data.map(d => d.receita);
+  const lucros = data.map(d => d.lucro);
+  const margens = data.map(d => d.margem);
+
+  if(chartEvol) chartEvol.destroy();
+  chartEvol = new Chart(document.getElementById('chartEvol'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label:'Receita', data:receitas, borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,0.08)', tension:0.4, pointRadius:3, pointBackgroundColor:'#3b82f6', fill:true, borderWidth:2, yAxisID:'y' },
+        { label:'Lucro', data:lucros, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.08)', tension:0.4, pointRadius:3, pointBackgroundColor:'#10b981', fill:true, borderWidth:2, yAxisID:'y1', borderDash:[4,2] }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      interaction:{intersect:false, mode:'index'},
+      plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'#1e1e30', titleColor:'#cbd5e1', bodyColor:'#94a3b8', borderColor:'#2a2a45', borderWidth:1, callbacks:{ label: ctx => ' ' + ctx.dataset.label + ': ' + fmtBRL(ctx.raw) } } },
+      scales:{
+        x:{ ticks:{color:'#475569', font:{size:10}, maxRotation:45, autoSkip:false}, grid:{color:'rgba(255,255,255,0.04)'} },
+        y:{ ticks:{color:'#475569', font:{size:10}, callback:v=>fmtBRL(v)}, grid:{color:'rgba(255,255,255,0.04)'}, position:'left' },
+        y1:{ ticks:{color:'#10b981', font:{size:10}, callback:v=>fmtBRL(v)}, grid:{display:false}, position:'right' }
+      }
+    }
+  });
+
+  if(chartMargem) chartMargem.destroy();
+  chartMargem = new Chart(document.getElementById('chartMargem'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets:[{ label:'Margem %', data:margens, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.1)', tension:0.4, fill:true, pointRadius:3, pointBackgroundColor:'#f59e0b', borderWidth:2 }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'#1e1e30', titleColor:'#cbd5e1', bodyColor:'#94a3b8', borderColor:'#2a2a45', borderWidth:1, callbacks:{ label: ctx => ' Margem: ' + ctx.raw.toFixed(2) + '%' } } },
+      scales:{
+        x:{ticks:{color:'#475569', font:{size:10}, maxRotation:45, autoSkip:true}, grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{color:'#475569', font:{size:10}, callback:v=>v.toFixed(1)+'%'}, grid:{color:'rgba(255,255,255,0.04)'}, min:15, max:22}
+      }
+    }
+  });
+
+  buildTabela(data);
+}
+
+function buildBarChart(containerId, data, colors) {
+  const max = Math.max(...data.map(d=>d.v));
+  const el = document.getElementById(containerId);
+  el.innerHTML = data.map((d,i) => `
+    <div class="bar-row">
+      <div class="bar-label" title="${d.n}">${d.n}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(d.v/max*100).toFixed(1)}%;background:${colors[i % colors.length]}"></div></div>
+      <div class="bar-val">${fmtBRL(d.v)}</div>
+    </div>`).join('');
+}
+
+function buildTabela(data) {
+  const body = document.getElementById('tabelaBody');
+  body.innerHTML = data.map(d => {
+    const m = d.margem.toFixed(2).replace('.',',') + '%';
+    const cls = d.margem > 19 ? 'td-positive' : (d.margem < 18 ? 'td-negative' : '');
+    return `<tr>
+      <td>${d.m}</td>
+      <td>${fmtFull(d.receita)}</td>
+      <td>${fmtFull(d.custo)}</td>
+      <td class="td-positive">${fmtFull(d.lucro)}</td>
+      <td class="${cls}">${m}</td>
+      <td>${d.pedidos.toLocaleString('pt-BR')}</td>
+    </tr>`;
+  }).join('');
+}
+
+Chart.defaults.color = '#475569';
+
+if(chartCateg) chartCateg.destroy();
+chartCateg = new Chart(document.getElementById('chartCateg'), {
+  type:'doughnut',
+  data:{
+    labels: ALL_DATA.monthly ? ['Notebooks','Tablets','Smartphones','Monitores','Acessórios'] : [],
+    datasets:[{
+      data:[34011660.25, 30976487.0, 25944745.9, 16538317.25, 7123776.65],
+      backgroundColor:['#3b82f6','#06b6d4','#8b5cf6','#f59e0b','#10b981'],
+      borderColor:'#13131f', borderWidth:3, hoverOffset:8
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{ backgroundColor:'#1e1e30', titleColor:'#cbd5e1', bodyColor:'#94a3b8', borderColor:'#2a2a45', borderWidth:1, callbacks:{ label: ctx => ' ' + ctx.label + ': ' + fmtBRL(ctx.raw) + ' (' + (ctx.raw/114594987*100).toFixed(1) + '%)' } }
+    }
+  }
+});
+
+const catLegend = document.createElement('div');
+catLegend.className = 'legend';
+catLegend.style.marginTop = '10px';
+const cats = [{n:'Notebooks',c:'#3b82f6'},{n:'Tablets',c:'#06b6d4'},{n:'Smartphones',c:'#8b5cf6'},{n:'Monitores',c:'#f59e0b'},{n:'Acessórios',c:'#10b981'}];
+catLegend.innerHTML = cats.map(c=>`<div class="legend-item"><div class="legend-dot" style="background:${c.c}"></div>${c.n}</div>`).join('');
+document.getElementById('chartCateg').parentElement.after(catLegend);
+
+if(chartPag) chartPag.destroy();
+chartPag = new Chart(document.getElementById('chartPag'), {
+  type:'doughnut',
+  data:{
+    labels:['Cartão Crédito','PIX','Boleto','Cartão Débito'],
+    datasets:[{
+      data:[63329631.7, 28601678.7, 13783734.9, 8879941.75],
+      backgroundColor:['#3b82f6','#10b981','#f59e0b','#8b5cf6'],
+      borderColor:'#13131f', borderWidth:3, hoverOffset:8
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{ backgroundColor:'#1e1e30', titleColor:'#cbd5e1', bodyColor:'#94a3b8', borderColor:'#2a2a45', borderWidth:1, callbacks:{ label: ctx => ' ' + ctx.label + ': ' + fmtBRL(ctx.raw) + ' (' + (ctx.raw/114594987*100).toFixed(1) + '%)' } }
+    }
+  }
+});
+
+const pagLegend = document.createElement('div');
+pagLegend.className = 'legend';
+pagLegend.style.marginTop = '10px';
+const pags = [{n:'Cartão Crédito',c:'#3b82f6'},{n:'PIX',c:'#10b981'},{n:'Boleto',c:'#f59e0b'},{n:'Cartão Débito',c:'#8b5cf6'}];
+pagLegend.innerHTML = pags.map(c=>`<div class="legend-item"><div class="legend-dot" style="background:${c.c}"></div>${c.n}</div>`).join('');
+document.getElementById('chartPag').parentElement.after(pagLegend);
+
+const canalColors = ['#3b82f6','#06b6d4','#8b5cf6','#f59e0b','#64748b'];
+buildBarChart('canaisChart', ALL_DATA.canais, canalColors);
+
+const regColors = ['#10b981','#3b82f6','#f59e0b','#8b5cf6','#64748b'];
+buildBarChart('regiaoChart', ALL_DATA.regiao, regColors);
+
+const prodColors = ['#3b82f6','#06b6d4','#8b5cf6','#10b981','#f59e0b','#f97316','#ec4899','#64748b','#a78bfa','#34d399'];
+buildBarChart('produtosChart', ALL_DATA.produtos, prodColors);
+
+const vendColors = ['#f59e0b','#3b82f6','#10b981','#8b5cf6','#f97316'];
+buildBarChart('vendedoresChart', ALL_DATA.vendedores, vendColors);
+
+updateDashboard(0);
+</script>
